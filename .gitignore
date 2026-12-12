@@ -1,6 +1,6 @@
-.venv/
-_pycache_/
+.venv
+_pycache_
 *.pyc
-.pytest_cache/
+.pytest_cache
 .env
-*.db
+canteen.db
