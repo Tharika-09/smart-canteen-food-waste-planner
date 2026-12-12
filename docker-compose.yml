@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-me}
+      DATABASE_URL: sqlite:////data/canteen.db
+      MODEL_DIR: /data/models
+      PYTHONPATH: /app:/ml
+    volumes:
+      - canteen-data:/data
+    ports:
+      - "8000:8000"
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+volumes:
+  canteen-data:
