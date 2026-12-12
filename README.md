@@ -23,9 +23,69 @@ npm run dev
 Open `http://localhost:5173`; API docs are at `http://localhost:8000/docs`.
 The development manager is `manager` / `canteen123` (change it for any shared deployment). New registrations receive the staff role. Staff can record logs; manager-only changes include costs, events, model refresh, acceptance tests and recommendation overrides.
 
+## Render + Vercel deployment
+
+The repository includes [render.yaml](render.yaml) for the FastAPI service and PostgreSQL database, plus [frontend/vercel.json](frontend/vercel.json) for Vercel SPA routing.
+
+### Render environment variables
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Set automatically from the `plateful-db` Render database by `render.yaml`. |
+| `SECRET_KEY` | Generate a long random value in Render. `render.yaml` generates it automatically. |
+| `CORS_ORIGINS` | Comma-separated exact frontend origins, for example `https://plateful.vercel.app`. |
+| `PYTHONPATH` | `.:ml` |
+| `MODEL_DIR` | `/tmp/plateful-models` |
+
+`JWT_SECRET` is accepted as a legacy fallback, but new deployments should use `SECRET_KEY`.
+
+Render build command:
+
+```text
+pip install -r backend/requirements.txt
+```
+
+Render start command:
+
+```text
+uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+```
+
+On the first startup against an empty database, the API creates demo users/items, imports the labeled synthetic data, creates cost snapshots, and trains/activates the default model. Later startups preserve the existing database and model.
+
+### Vercel environment variables
+
+Set this in the Vercel project:
+
+| Variable | Value |
+|---|---|
+| `VITE_API_URL` | Exact Render API origin, for example `https://plateful-api.onrender.com` (no trailing slash). |
+
+Use `frontend` as the Vercel root directory. Vercel build command:
+
+```text
+npm run build
+```
+
+Vercel output directory:
+
+```text
+dist
+```
+
+For local frontend deployment testing:
+
+```powershell
+cd frontend
+npm ci
+$env:VITE_API_URL = "https://plateful-api.onrender.com"
+npm run build
+npm run preview
+```
+
 ## Docker
 
-Copy `.env.example` to `.env`, set a long random `JWT_SECRET` and a production `VITE_API_URL` when deploying, then run:
+Copy `.env.example` to `.env`, set a long random `SECRET_KEY` and a production `VITE_API_URL` when deploying, then run:
 
 ```powershell
 docker compose up --build
@@ -80,4 +140,4 @@ Add current screenshots of Overview, Recommendations, Daily log, Reconciliation,
 
 ## Environment and privacy
 
-See `.env.example`. The default JWT key is only for local development; set `JWT_SECRET` before deployment. No external AI service is called. Imported real data must be authorized for the operator’s use; the sample generator has no third-party data source.
+See `.env.example`. The default JWT key is only for local development; set `SECRET_KEY` before deployment. No external AI service is called. Imported real data must be authorized for the operator’s use; the sample generator has no third-party data source.
