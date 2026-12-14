@@ -75,7 +75,7 @@ class EventInput(BaseModel):
     reason: str = ""
     status: Literal["planned", "unusual", "closure", "cancelled"] = "planned"
 
-    @root_validator
+    @root_validator(skip_on_failure=True)
     def explain_unusual_day(cls, values):
         if values.get("status") in {"unusual", "closure"} and not values.get("reason", "").strip():
             raise ValueError("A reason is required for an unusual-demand or closure day.")
