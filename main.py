@@ -17,9 +17,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, root_validator
 from sqlalchemy.orm import Session
 
-from .db import Base, SessionLocal, engine, get_db
-from .domain import event_adjusted_demand, is_censored, reconcile, validate_override
-from .models import (AcceptanceRun, CampusEvent, CleanLog, CleaningLog, CostSheetVersion,
+from db import Base, SessionLocal, engine, get_db
+from domain import event_adjusted_demand, is_censored, reconcile, validate_override
+from models import (AcceptanceRun, CampusEvent, CleanLog, CleaningLog, CostSheetVersion,
                      ExcludedRawLog, Item, ModelVersion, Override, RawLog, ScenarioEvidence, User)
 from ml.demand import MODEL_VERSION, censored_demand, forecast_history, quantile_prep, simulate
 
@@ -75,7 +75,7 @@ class EventInput(BaseModel):
     reason: str = ""
     status: Literal["planned", "unusual", "closure", "cancelled"] = "planned"
 
-    @root_validator
+    @root_validator(skip_on_failure=True)
     def explain_unusual_day(cls, values):
         if values.get("status") in {"unusual", "closure"} and not values.get("reason", "").strip():
             raise ValueError("A reason is required for an unusual-demand or closure day.")
